@@ -1,0 +1,16 @@
+*.yaml
+!blockers.yaml.example
+!config.yaml.example
+dev.py
+*.crt
+.venv/
+.vscode/
+*.html
+!report_template.html
+!remind_template.html
+!macros.html
+__pycache__/
+.pytest_cache
+archive/
+.coverage
+coverage.xml

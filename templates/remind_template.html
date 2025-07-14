@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		{% from 'macros.html' import blockers, composes %}
+	</head>
+	<body>
+		<div>
+			<p style="text-align: center; font-size: smaller;">Reminder generated on {{header.date}} using the following blocker file: {{header.source}}</p>
+			{% if header.fpn is not none and header.fpv is not none %}
+				<p style="text-align: center; font-size: smaller;">Filtered job builds by parameter name {{header.fpn}} with value {{header.fpv}}</p>
+			{% endif %}
+			<p style="text-align: center;">Attention {{owner}}, the following jobs are currently failing in CI. Please ensure each job listed has up-to-date blockers.</p>
+		</div>
+		<div>
+			<table border="1">
+				<thead>
+					<tr>
+						<th style="text-align: center;">OSP Version </th>
+						<th style="text-align: center;">Job Name</th>
+						<th style="text-align: center;">Last Build Number</th>
+						<th style="text-align: center;">Days Since Last Build</th>
+						<th style="text-align: center;">Compose</th>
+						<th style="text-align: center;">Result</th>
+						<th style="text-align: center;">Failed Stage</th>
+						<th style="text-align: center;">Failed Tempest Tests</th>
+						<th style="text-align: center;">Blockers</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for row in rows %}
+					<tr>
+						<td style="text-align: center;">{{row.osp_version}}</td>
+						<td style="text-align: left;"><a href="{{row.job_url}}">{{row.job_name}}</a></td>	
+
+						<!-- LCB is "UNSTABLE" -->
+						{% if row.lcb_result == "UNSTABLE" %}
+							<td style="text-align: center;"><a href="{{row.lcb_url}}">{{row.lcb_num}}</a></td>
+							<td style="text-align: center;">{{row.build_days_ago}}</td>
+							<td style="text-align: center;">{{ composes(row) }}</td>
+							<td style="text-align: center;" bgcolor="#ffb738">{{row.lcb_result}}</td>
+							<td style="text-align: center;"><p>N/A</p></td>
+							{% if row.tempest_tests_failed != None %}
+								<td style="text-align: center;"><a href="{{row.tempest_tests_url}}">{{row.tempest_tests_failed}}</a></td>
+							{% else %}
+								<td style="text-align: center;">N/A</td>
+							{% endif %}									
+							{% if row.blocker_bool == False %}
+								<td style="text-align: center;">No blockers have been filed for this job</td>
+							{% else %}
+								<td>{{ blockers(row) }}</td>
+							{% endif %}
+
+						<!-- LCB is "FAILURE" -->
+						{% elif row.lcb_result == "FAILURE" %}
+							<td style="text-align: center;"><a href="{{row.lcb_url}}">{{row.lcb_num}}</a></td>
+							<td style="text-align: center;">{{row.build_days_ago}}</td>
+							<td style="text-align: center;">{{ composes(row) }}</td>
+							<td style="text-align: center;" bgcolor="#ef2929">{{row.lcb_result}}</td>
+							<td style="text-align: center;"><p>{{ row.stage_name }}</p>
+							{% if row.stage_urls is not none %}
+							{% for url in row.stage_urls %}
+							<br/>
+							<a href="{{ url }}">{{ url.split("/")[-1] }}</a>
+							{% endfor %}
+							{% endif %}
+							</td>
+							{% if row.tempest_tests_failed != None %}
+								<td style="text-align: center;"><a href="{{row.tempest_tests_url}}">{{row.tempest_tests_failed}}</a></td>
+							{% else %}
+								<td style="text-align: center;">N/A</td>
+							{% endif %}									
+							{% if row.blocker_bool == False %}
+								<td style="text-align: center;">No blockers have been filed for this job</td>
+							{% else %}
+								<td>{{ blockers(row) }}</td>
+							{% endif %}
+
+						<!-- LCB is set to any other state ('ABORTED', 'NO_KNOWN_BUILDS', 'ERROR') -->
+						{% else %}
+							{% if row.lcb_url != None %}
+								<td style="text-align: center;"><a href="{{row.lcb_url}}">{{row.lcb_num}}</a></td>
+							{% else %}
+								<td style="text-align: center;">{{row.lcb_num}}</td>
+							{% endif %}
+							<td style="text-align: center;">{{row.build_days_ago}}</td>
+							<td style="text-align: center;">{{ composes(row) }}</td>
+							{% if row.lcb_result == "ABORTED" %}
+								<td style="text-align: center;" bgcolor="#515151">{{row.lcb_result}}</td>
+							{% elif row.lcb_result == "NO_KNOWN_BUILDS" %}
+								<td style="text-align: center;" bgcolor="#bbbbbb">{{row.lcb_result}}</td>
+							{% else %}
+								<td style="text-align: center;" bgcolor="#704426">{{row.lcb_result}}</td>
+							{% endif %}
+							<td style="text-align: center;"><p>N/A</p></td>
+							{% if row.tempest_tests_failed != None %}
+								<td style="text-align: center;"><a href="{{row.tempest_tests_url}}">{{row.tempest_tests_failed}}</a></td>
+							{% else %}
+								<td style="text-align: center;">N/A</td>
+							{% endif %}									
+							{% if row.blocker_bool == False %}
+								<td style="text-align: center;">No blockers have been filed for this job</td>
+							{% else %}
+								<td>{{ blockers(row) }}</td>
+							{% endif %}
+
+						{% endif %}
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		<div>
+			<p style="text-align: center; font-size: smaller;"><a href="https://github.com/nathan-weinberg/jeeves">Reminder generated by Jeeves</a></p>		
+		</div>
+	</body>
+</html>
